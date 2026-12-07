@@ -210,7 +210,7 @@ const TIPS=['Trinke ein grosses Glas Wasser, langsam und in kleinen Schlucken.',
 
 /* ---------- Zustand ---------- */
 const KEY='rauchfrei.v1';
-const defaults=()=>({v:1,theme:'night',quit:null,perDay:20,pack:20,price:9.5,reasons:[],goal:{name:'',price:0},cravings:[],slips:[],seen:[]});
+const defaults=()=>({v:1,theme:'night',notify:false,notified:[],quit:null,perDay:20,pack:20,price:9.5,reasons:[],goal:{name:'',price:0},cravings:[],slips:[],seen:[]});
 let mem=null;
 function load(){try{const r=localStorage.getItem(KEY);if(r){return Object.assign(defaults(),JSON.parse(r))}}catch(e){}return mem?Object.assign(defaults(),mem):defaults()}
 function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -299,6 +299,7 @@ function more(){
   h+=`<div class="card"><h3>Meine Gründe</h3><p class="muted">Sie erscheinen im SOS-Moment.</p>${S.reasons.map((r,i)=>`<div class="reason"><span>${esc(r)}</span><button class="x" data-act="delr" data-i="${i}" aria-label="Entfernen">✕</button></div>`).join('')||'<p class="muted">Noch keine Gründe.</p>'}<div class="row" style="margin-top:8px"><input id="f-newr" maxlength="120" placeholder="Neuer Grund"><button data-act="addr" style="flex:none">Hinzufügen</button></div></div>`;
   h+=`<div class="card"><h3>Sparziel</h3><div class="row"><div><label>Wofür sparst du?</label><input id="f-gname" maxlength="60" value="${esc(S.goal.name)}" placeholder="z. B. Wochenende Wien"></div><div><label>Preis (CHF)</label><input id="f-gprice" inputmode="decimal" value="${S.goal.price||''}"></div></div><p style="margin:10px 0 0"><button data-act="savegoal">Speichern</button></p></div>`;
   h+=`<div class="card"><h3>Angaben</h3><label>Zeitpunkt der letzten Zigarette</label><input id="f-quit" type="datetime-local" value="${toLocal(c.q)}"><div class="row"><div><label>Zigaretten/Tag</label><input id="f-perday" inputmode="decimal" value="${S.perDay}"></div><div><label>pro Schachtel</label><input id="f-pack" inputmode="numeric" value="${S.pack}"></div></div><label>Preis pro Schachtel (CHF)</label><input id="f-price" inputmode="decimal" value="${S.price}"><p style="margin:10px 0 0"><button data-act="saveset">Speichern</button></p></div>`;
+  h+=`<div class="card"><h3>Erinnerungen</h3><p class="muted">Die zuverlässigste Variante: Die App legt für jeden Meilenstein einen Kalendereintrag mit Erinnerung zum richtigen Zeitpunkt an. Das funktioniert auch bei geschlossener App.</p><label style="display:flex;gap:10px;align-items:center;margin:6px 0 10px;color:var(--ink)"><input id="f-daily" type="checkbox" style="width:auto"> Zusätzlich jeden Morgen um 9:00 den Fakt des Tages (60 Tage)</label><button class="primary" data-act="ics" style="width:100%">Erinnerungen in den Kalender</button><p class="muted" style="margin:14px 0 6px"><b>Benachrichtigung in der App:</b> ${notifyState()}</p>${S.notify?`<button data-act="notifyoff">Ausschalten</button>`:`<button data-act="notifyon">Einschalten</button>`}<p class="muted" style="margin-top:8px">Ohne Server kann eine App bei geschlossenem Zustand keine Push-Nachricht senden. Nutze dafür die Kalender-Erinnerungen.</p></div>`;
   h+=`<div class="card"><h3>Hilfe</h3><p><b>Rauchstopplinie</b> (kostenlos beraten lassen): <a href="tel:0848000181">0848 000 181</a> (8 Rp./Min.) · rauchstopplinie.ch</p><p class="muted">Fragen zu Nikotinersatz (Pflaster, Kaugummi, Lutschtabletten) beantworten Apotheke und Ärzteschaft. Bei starken Beschwerden: Arzt oder Ärztin kontaktieren. Diese App ersetzt keine ärztliche Beratung.</p></div>`;
   h+=`<div class="card"><h3>Sicherung deiner Daten</h3><p class="muted">Alles liegt nur in diesem Browser auf deinem Gerät. Mit dem Code kannst du deine Daten sichern oder auf ein anderes Gerät übertragen.</p><textarea id="f-code" rows="3" placeholder="Code zum Wiederherstellen hier einfügen"></textarea><div class="row" style="margin-top:8px"><button data-act="export">Code anzeigen</button><button data-act="import">Wiederherstellen</button></div></div>`;
   h+=`<div class="card"><h3>Neu beginnen</h3>${confirmReset?`<p class="muted">Alle Daten werden gelöscht. Sicher?</p><div class="row"><button data-act="cancel">Abbrechen</button><button class="primary" data-act="reset">Ja, alles löschen</button></div>`:`<button data-act="askreset">Alle Daten löschen</button>`}</div>`;
@@ -352,10 +353,29 @@ function sosTick(){
   if(ph!=sos.ph){sos.ph=ph;const b=$('#ball');b.style.transitionDuration=ph?'6s':'4s';b.style.transform=ph?'scale(1)':'scale(1.6)';$('#btxt').textContent=ph?'Langsam ausatmen':'Tief einatmen'}
 }
 
+
+/* ---------- Erinnerungen ---------- */
+function notifyState(){if(!('Notification' in window))return 'Auf diesem Gerät nicht verfügbar.';if(Notification.permission=='denied')return 'Blockiert – bitte in den Browser-Einstellungen erlauben.';return S.notify&&Notification.permission=='granted'?'Aktiv. Neu erreichte Meilensteine werden gemeldet, sobald du die App öffnest oder sie im Hintergrund läuft.':'Aus.'}
+function pushNote(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const f=()=>{try{new Notification(title,{body,icon:'icon-192.png'})}catch(e){}};if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0){navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,{body,icon:'icon-192.png',tag:'rauchfrei'}):f()).catch(f)}else f()}catch(e){}}
+function checkNotify(){if(!S.notify||!S.quit)return;const c=calc();let ch=false;MS.filter(m=>c.e>=m.t&&!S.notified.includes(m.id)).forEach(m=>{S.notified.push(m.id);ch=true;pushNote('Meilenstein: '+m.h,m.x)});if(ch)save()}
+function icsDate(ms){return new Date(ms).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'')}
+function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function icsFold(l){let o='';while(l.length>60){o+=l.slice(0,60)+'\r\n ';l=l.slice(60)}return o+l}
+function makeICS(daily){
+  const c=calc(),L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Rauchfrei//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Rauchfrei'],now=Date.now();let n=0;
+  const ev=(uid,start,sum,desc)=>{if(start<=now)return;n++;L.push('BEGIN:VEVENT','UID:'+uid+'@raku415.github.io','DTSTAMP:'+icsDate(now),'DTSTART:'+icsDate(start),'DTEND:'+icsDate(start+15*MIN),'SUMMARY:'+icsEsc(sum),'DESCRIPTION:'+icsEsc(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(sum),'TRIGGER:PT0S','END:VALARM','END:VEVENT')};
+  MS.forEach(m=>ev('rauchfrei-ms-'+m.id,c.q+m.t,'Rauchfrei: '+m.lbl+' – '+m.h,m.x+' (Quelle: '+m.s+')'));
+  if(daily){const q=new Date(c.q);for(let d=1;d<=60;d++){const t=new Date(q.getFullYear(),q.getMonth(),q.getDate()+d-1,9,0,0).getTime();const f=FACTS[d-1];ev('rauchfrei-day-'+d,t,'Rauchfrei Tag '+d,f.x+' (Quelle: '+f.s+')')}}
+  L.push('END:VCALENDAR');
+  return {text:L.map(icsFold).join('\r\n')+'\r\n',n};
+}
+function downloadICS(text){const b=new Blob([text],{type:'text/calendar;charset=utf-8'}),u=URL.createObjectURL(b);if(/iPhone|iPad|iPod/.test(navigator.userAgent)){location.href=u}else{const a=document.createElement('a');a.href=u;a.download='rauchfrei-erinnerungen.ics';document.body.appendChild(a);a.click();a.remove()}setTimeout(()=>URL.revokeObjectURL(u),8000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkNotify()});
+
 /* ---------- Live-Updates ---------- */
 let tickN=0;
 function tick(){
-  tickN++;sosTick();
+  tickN++;sosTick();checkNotify();
   if(sos||!S.quit)return;
   const c=calc();
   if(tab=='home'){
@@ -378,6 +398,9 @@ document.addEventListener('click',e=>{
     case 'start':{const q=new Date(val('f-quit')).getTime();S.quit=isFinite(q)?new Date(q).toISOString():new Date().toISOString();S.perDay=num(val('f-perday'),20);S.pack=Math.max(1,num(val('f-pack'),20));S.price=num(val('f-price'),9.5);const r=val('f-reason');if(r)S.reasons.push(r);save();render();break}
     case 'seen':MS.filter(m=>calc().e>=m.t).forEach(m=>{if(!S.seen.includes(m.id))S.seen.push(m.id)});save();render();break;
     case 'theme':S.theme=v;save();applyTheme();break;
+    case 'ics':{if(!S.quit)break;const d=document.getElementById('f-daily'),r=makeICS(d&&d.checked);if(!r.n){msg='Es gibt keine zukünftigen Erinnerungen mehr.';render();break}try{downloadICS(r.text);msg=r.n+' Erinnerungen erstellt. Öffne die Datei und füge sie deinem Kalender hinzu.'}catch(x){msg='Die Kalenderdatei konnte nicht erstellt werden.'}render();break}
+    case 'notifyon':{if(!('Notification' in window)){msg='Benachrichtigungen sind auf diesem Gerät nicht verfügbar.';render();break}Notification.requestPermission().then(p=>{if(p=='granted'){S.notify=true;S.notified=MS.filter(m=>calc().e>=m.t).map(m=>m.id);save();pushNote('Rauchfrei','Benachrichtigungen sind eingeschaltet.');msg='Benachrichtigungen eingeschaltet.'}else msg='Die Erlaubnis wurde nicht erteilt.';render()});break}
+    case 'notifyoff':S.notify=false;save();msg='Benachrichtigungen ausgeschaltet.';render();break;
     case 'sos':openSOS();break;
     case 'sosclose':closeSOS();break;
     case 'soswin':sos.mode='win';renderSOS();break;
