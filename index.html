@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Rauchfrei – dein Begleiter</title>
+<style>
+html[data-theme=forest]{--bg:#f4f1e8;--card:#fffdf8;--ink:#26332e;--muted:#62706a;--acc:#2f7d5b;--acc2:#dcefe3;--line:#e6e0d0;--h1:#3f9a72;--h2:#1f5c44;--onacc:#fff;--onhero:#fff;--sos:#d9442d;--sosink:#fff}
+html[data-theme=sunrise]{--bg:#fff3e8;--card:#fffaf5;--ink:#3a2a22;--muted:#7a6458;--acc:#c2540f;--acc2:#ffe0c9;--line:#f0d9c6;--h1:#f58a3c;--h2:#c2410c;--onacc:#fff;--onhero:#fff;--sos:#a8231b;--sosink:#fff}
+html[data-theme=ocean]{--bg:#e9f4f8;--card:#fbfeff;--ink:#12303d;--muted:#54707e;--acc:#0b6fa4;--acc2:#d1e8f4;--line:#cde0ea;--h1:#2b9bd1;--h2:#0a4d78;--onacc:#fff;--onhero:#fff;--sos:#e0523a;--sosink:#fff}
+html[data-theme=berry]{--bg:#fbeef4;--card:#fffafc;--ink:#3a1f33;--muted:#7d5c73;--acc:#a8326f;--acc2:#f6d8e8;--line:#efd2e0;--h1:#d0589a;--h2:#7e1f55;--onacc:#fff;--onhero:#fff;--sos:#d6401f;--sosink:#fff}
+html,html[data-theme=night]{--bg:#0f1420;--card:#182033;--ink:#e9edf7;--muted:#9aa6c0;--acc:#7ee0b5;--acc2:#1f3a4a;--line:#27324a;--h1:#3b509e;--h2:#1b2757;--onacc:#0a2a1e;--onhero:#fff;--sos:#ff7a63;--sosink:#2a0d08}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+body{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(86px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 14px}h2{font-size:19px;margin:0 0 8px}h3{font-size:15px;margin:0 0 6px}
+p{margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:13.5px}.src{color:var(--muted);font-size:12px;margin-top:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;background:var(--acc2);color:var(--ink)}
+button.primary{background:var(--acc);color:var(--onacc)}
+button.ghost{background:transparent;color:var(--muted);padding:8px 4px}
+button.link{background:transparent;color:var(--muted);text-decoration:underline;padding:10px}
+input,textarea,select{font:inherit;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+label{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.hero{background:radial-gradient(circle at 85% 0,rgba(255,255,255,.22),transparent 45%),linear-gradient(160deg,var(--h1),var(--h2));color:var(--onhero);border:0;text-align:center;padding:20px 14px;border-radius:24px}
+.hero .big{display:flex;justify-content:center;gap:8px;margin:8px 0}
+.hero .u{background:rgba(255,255,255,.14);border-radius:12px;padding:8px 6px;min-width:62px}
+.hero .u b{display:block;font-size:26px;font-variant-numeric:tabular-nums}.hero .u span{font-size:12px;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 6px;text-align:center}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.stat span{font-size:12px;color:var(--muted)}
+.ic{width:56px;height:56px;flex:none;border-radius:16px;background:var(--acc2);color:var(--acc);display:grid;place-items:center}
+.ic svg{width:36px;height:36px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ic svg text{stroke:none}
+.fact{display:flex;gap:12px;align-items:flex-start}
+.tag{display:inline-block;font-size:12px;background:var(--acc2);color:var(--acc);border-radius:99px;padding:2px 10px;margin-bottom:6px}
+.bar{height:10px;border-radius:99px;background:var(--acc2);overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .6s}
+.sosbtn{width:100%;background:var(--sos);color:var(--sosink);font-size:19px;font-weight:700;padding:18px;border-radius:20px;margin:2px 0 12px;box-shadow:0 6px 18px rgba(217,68,45,.28)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.nav button{background:transparent;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted);padding:6px 2px;border-radius:12px}
+.nav button svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--acc);background:var(--acc2)}
+.ms{display:flex;gap:12px}.ms.lock{opacity:.62}.ms.lock .ic{background:var(--line);color:var(--muted)}
+.ms .t{font-size:12.5px;color:var(--acc);font-weight:600}.ms.lock .t{color:var(--muted)}
+.illus{height:156px;border-radius:20px;background:radial-gradient(circle at 18% 25%,var(--acc2),transparent 62%),linear-gradient(135deg,var(--acc2),var(--bg));display:grid;place-items:center;color:var(--acc);margin:0 0 12px;position:relative;overflow:hidden}
+.illus:before,.illus:after{content:"";position:absolute;border-radius:50%;background:var(--acc);opacity:.10}
+.illus:before{width:120px;height:120px;right:-30px;top:-40px}.illus:after{width:80px;height:80px;left:-20px;bottom:-30px}
+.illus svg{width:108px;height:108px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;position:relative}
+.illus svg text{stroke:none}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
+.themes button{padding:8px 2px;background:transparent;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid transparent;border-radius:14px;color:var(--muted)}
+.themes button i{width:38px;height:38px;border-radius:50%;display:block}
+.themes button.on{border-color:var(--acc);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chips button{padding:10px 14px}
+.banner{background:var(--acc2);border:1px solid var(--acc);border-radius:16px;padding:12px;margin:0 0 12px}
+.reason{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.reason:last-child{border:0}
+.x{padding:4px 10px;background:transparent;color:var(--muted)}
+.hb{display:flex;align-items:center;gap:8px;margin:5px 0}.hb .n{width:92px;font-size:13px}.hb .b{flex:1;height:14px;background:var(--acc2);border-radius:99px;overflow:hidden}.hb .b i{display:block;height:100%;background:var(--acc)}.hb .c{width:22px;text-align:right;font-size:13px}
+#sos{position:fixed;inset:0;background:var(--bg);z-index:20;overflow:auto;padding:calc(env(safe-area-inset-top) + 10px) 16px calc(24px + env(safe-area-inset-bottom));text-align:center}
+#sos[hidden]{display:none}
+.ring{position:relative;width:170px;height:170px;margin:6px auto}
+.ring svg{width:170px;height:170px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}.ring .bg{stroke:var(--acc2)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring .tm{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums}
+.breath{display:flex;flex-direction:column;align-items:center;gap:0;margin:8px 0 14px;height:150px;justify-content:flex-start}
+.breath .bw{height:100px;display:grid;place-items:center}
+#ball{width:56px;height:56px;border-radius:50%;background:var(--acc);opacity:.85;transform:scale(1);transition:transform 4s ease-in-out}
+#btxt{margin-top:14px;font-size:16px}
+.sosmsg{font-size:18px;font-weight:600;min-height:84px;display:grid;place-items:center}
+ul.tips{text-align:left;margin:0;padding-left:20px}ul.tips li{margin:3px 0}
+a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sos" hidden></div>
+<script>
+"use strict";
+/* ---------- Daten ---------- */
+const MIN=60000,HOUR=3600000,DAY=86400000,YEAR=365.25*DAY;
+const H="M24 41C9 29 6 17 14 11.5C19 8.5 23 11 24 14.5C25 11 29 8.5 34 11.5C42 17 39 29 24 41Z";
+const LUNGS='<path d="M24 6v18M24 24l-6 5M24 24l6 5"/><path d="M20 14v14c0 8-5 12-10 10-4-1-3-9 0-16 3-6 7-9 10-8Z"/><path d="M28 14v14c0 8 5 12 10 10 4-1 3-9 0-16-3-6-7-9-10-8Z"/>';
+const ICONS={
+pulse:`<path d="${H}"/><path d="M12 25h8l3-6 4 11 3-5h6"/>`,
+heart:`<path d="${H}"/>`,
+heartHalf:`<path d="${H}"/><path d="M24 14.5C23 11 19 8.5 14 11.5C6 17 9 29 24 41Z" fill="currentColor" fill-opacity=".3" stroke="none"/>`,
+heartCheck:`<path d="${H}"/><path d="M17 24l5 5 9-10"/>`,
+co:`<circle cx="24" cy="26" r="16"/><text x="24" y="31" text-anchor="middle" font-size="14" font-weight="700" fill="currentColor">CO</text><path d="M41 4v9M37 9.5l4 4 4-4"/>`,
+flower:`<circle cx="24" cy="24" r="5"/><circle cx="24" cy="12" r="6"/><circle cx="24" cy="36" r="6"/><circle cx="12" cy="24" r="6"/><circle cx="36" cy="24" r="6"/>`,
+wave:`<path d="M4 30c5 0 5-16 10-16s5 16 10 16 5-8 10-8 3 8 10 8"/><path d="M4 40h40"/>`,
+drop:`<path d="M24 6C24 6 11 21 11 30a13 13 0 0 0 26 0C37 21 24 6 24 6Z"/><path d="M18 31a6 6 0 0 0 6 6"/>`,
+shield:`<path d="M24 5l15 5v13c0 10-7 17-15 20-8-3-15-10-15-20V10Z"/><path d="M16 24l6 6 11-12"/>`,
+cilia:`<path d="M6 40h36"/><path d="M12 40c-3-8 3-12 0-22"/><path d="M20 40c-3-8 3-12 0-26"/><path d="M28 40c-3-8 3-12 0-26"/><path d="M36 40c-3-8 3-12 0-22"/>`,
+lungs:LUNGS,
+lungsUp:`<g transform="translate(5 3) scale(.8)">${LUNGS}</g><path d="M41 16V5M37 9l4-4 4 4"/>`,
+lungsCheck:`<g transform="translate(5 1) scale(.8)">${LUNGS}</g><path d="M30 38l5 5 9-10"/>`,
+lungsHalf:`<g transform="translate(3 5) scale(.8)">${LUNGS}</g><text x="46" y="12" text-anchor="end" font-size="12" font-weight="700" fill="currentColor">50%</text>`,
+brain:`<path d="M17 36C8 36 7 25 13 22 11 14 21 9 25 15 31 9 42 15 38 23 44 27 40 36 33 35 30 39 21 39 17 36Z"/><path d="M25 15v21"/>`,
+phone:`<path d="M12 8h8l3 9-5 3c2 5 5 8 10 10l3-5 9 3v8c0 3-3 5-6 5C22 41 7 26 7 14c0-3 2-6 5-6Z"/>`,
+coin:`<circle cx="24" cy="24" r="17"/><path d="M24 13v22M30 18c-1-4-11-4-11 2 0 7 12 3 12 9 0 5-11 5-13 1"/>`,
+hourglass:`<path d="M13 6h22M13 42h22M15 6c0 10 9 12 9 18s-9 8-9 18M33 6c0 10-9 12-9 18s9 8 9 18"/>`,
+family:`<circle cx="16" cy="13" r="5"/><circle cx="33" cy="16" r="4"/><path d="M8 40v-8a8 8 0 0 1 16 0v8M26 40v-6a7 7 0 0 1 14 0v6"/>`,
+smile:`<circle cx="24" cy="24" r="17"/><path d="M16 28c3 5 13 5 16 0M18 19v2M30 19v2"/>`,
+pill:`<g transform="rotate(-35 24 24)"><rect x="5" y="17" width="38" height="14" rx="7"/><path d="M24 17v14"/></g>`,
+glass:`<path d="M12 8h24l-3 14c-.7 4-4 6-9 6s-8.3-2-9-6Z"/><path d="M24 28v12M16 42h16"/>`,
+apple:`<path d="M24 14c-6-5-16-1-14 10 1 8 7 18 14 14 7 4 13-6 14-14 2-11-8-15-14-10Z"/><path d="M24 14c0-4 2-7 5-8"/>`,
+pen:`<path d="M8 40l3-10L33 8l7 7-22 22Z"/><path d="M29 12l7 7"/>`,
+run:`<circle cx="30" cy="9" r="4"/><path d="M24 40l6-12-6-5 4-9 8 5 5-2M18 22l6-4M14 38l8-4"/>`,
+calendar:`<rect x="7" y="9" width="34" height="32" rx="4"/><path d="M7 19h34M16 5v8M32 5v8M17 28l5 5 9-10"/>`,
+cigOff:`<rect x="4" y="28" width="28" height="7" rx="1"/><path d="M36 28v7M41 28v7M8 8l32 32"/>`,
+dots:`<circle cx="12" cy="24" r="2.5"/><circle cx="24" cy="24" r="2.5"/><circle cx="36" cy="24" r="2.5"/>`,
+moon:`<path d="M36 30A15 15 0 0 1 18 8a15 15 0 1 0 18 22Z"/>`,
+scale:`<rect x="7" y="8" width="34" height="32" rx="9"/><path d="M15 19a13 13 0 0 1 18 0M24 28l5-7"/>`,
+house:`<path d="M6 22L24 7l18 15M11 19v21h26V19"/>`
+};
+const ico=(k,cls)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ICONS[k]||ICONS.heart}</svg>`;
+
+/* Meilensteine: t = Zeit seit der letzten Zigarette */
+const MS=[
+{id:'m20',t:20*MIN,lbl:'20 Minuten',ic:'pulse',h:'Puls und Blutdruck sinken',x:'Schon 20 Minuten nach der letzten Zigarette fallen Herzfrequenz und Blutdruck.',s:'WHO, CDC'},
+{id:'m30',t:30*MIN,lbl:'30 Minuten bis 4 Stunden',ic:'wave',h:'Die ersten Wellen',x:'Das Nikotin lässt nach, das Verlangen kann beginnen. Jede einzelne Welle dauert meist nur 3 bis 5 Minuten und geht von allein vorbei.',s:'HSE Irland'},
+{id:'h12',t:12*HOUR,lbl:'12 Stunden',ic:'co',h:'Kohlenmonoxid ist abgebaut',x:'Das Kohlenmonoxid im Blut ist auf Normalwert gesunken (WHO: nach 12 Stunden; Basel-Stadt nennt sogar schon 8 Stunden). Dein Blut transportiert wieder besser Sauerstoff.',s:'WHO, Gesundheitsdepartement Basel-Stadt'},
+{id:'h48',t:48*HOUR,lbl:'2 bis 3 Tage',ic:'flower',h:'Atmung und Geschmack verbessern sich',x:'Gerüche und Geschmack nehmen wieder intensiver wahr, das Atmen fällt leichter.',s:'Gesundheitsdepartement Basel-Stadt'},
+{id:'d5',t:5*DAY,lbl:'5 Tage',ic:'wave',h:'Die härteste Phase liegt hinter dir',x:'Die Entzugsbeschwerden sind meist zwischen Tag 2 und 5 am stärksten. Ab jetzt werden die Wellen schwächer und seltener.',s:'GoodRx Health, WebMD, Healthline'},
+{id:'d14',t:14*DAY,lbl:'2 Wochen',ic:'drop',h:'Kreislauf und Lunge legen los',x:'Ab etwa 2 Wochen bis 3 Monate verbessern sich Kreislauf und Lungenfunktion, das Herzinfarktrisiko beginnt zu sinken.',s:'WHO, CDC, American Lung Association'},
+{id:'d28',t:28*DAY,lbl:'28 Tage',ic:'shield',h:'4 Wochen rauchfrei',x:'Wer 28 Tage durchhält, bleibt mit fünfmal höherer Wahrscheinlichkeit dauerhaft rauchfrei. Die meisten Entzugssymptome sind nach etwa einem Monat vorbei.',s:'NHS, HSE Irland'},
+{id:'d30',t:30*DAY,lbl:'1 Monat',ic:'cilia',h:'Deine Lunge räumt auf',x:'Zwischen 1 und 9 Monaten nehmen Husten und Kurzatmigkeit ab. Die Flimmerhärchen in den Atemwegen erholen sich und befördern Schleim wieder besser nach draussen – das senkt das Infektionsrisiko.',s:'American Cancer Society, WHO'},
+{id:'d90',t:90*DAY,lbl:'3 Monate',ic:'lungsUp',h:'Mehr Atemvolumen',x:'Nach 3 Monaten steigt die Lungenkapazität laut Gesundheitsdepartement Basel-Stadt um rund 30 %. Auch Kreislauf und Lungenfunktion haben sich spürbar erholt.',s:'Gesundheitsdepartement Basel-Stadt, WHO'},
+{id:'d270',t:270*DAY,lbl:'9 Monate',ic:'lungsCheck',h:'Weniger Infekte, mehr Leistung',x:'Raucherhusten und Kurzatmigkeit sind meist verschwunden, es treten weniger Infektionen auf und die Leistungsfähigkeit steigt.',s:'Gesundheitsdepartement Basel-Stadt'},
+{id:'y1',t:1*YEAR,lbl:'1 Jahr',ic:'heartHalf',h:'Dein Herzrisiko ist halbiert',x:'Das zusätzliche Risiko für eine Herzkrankheit der Herzkranzgefässe ist nur noch halb so hoch wie bei Menschen, die weiter rauchen.',s:'WHO, CDC, American Lung Association'},
+{id:'y5',t:5*YEAR,lbl:'5 Jahre',ic:'brain',h:'Schlaganfallrisiko sinkt stark',x:'Das Schlaganfallrisiko sinkt – laut WHO nach 5 bis 15 Jahren auf das Niveau von Nichtrauchern. Auch das Krebsrisiko für Mund, Rachen, Speiseröhre und Blase fällt deutlich (laut Smokefree.gov innert 2 bis 5 Jahren auf etwa die Hälfte).',s:'WHO, Smokefree.gov (US-Gesundheitsbehörde)'},
+{id:'y10',t:10*YEAR,lbl:'10 Jahre',ic:'lungsHalf',h:'Lungenkrebsrisiko halbiert',x:'Das Risiko, an Lungenkrebs zu sterben, ist nur noch etwa halb so gross wie bei Menschen, die weiter rauchen.',s:'American Cancer Society, Smokefree.gov, Basel-Stadt'},
+{id:'y15',t:15*YEAR,lbl:'15 Jahre',ic:'heartCheck',h:'Herzrisiko wie bei Nichtrauchern',x:'Das Risiko für Herzkrankheiten der Herzkranzgefässe entspricht jetzt dem eines Menschen, der nie geraucht hat.',s:'CDC, American Lung Association, Smokefree.gov'}
+];
+
+/* Tagesfakten: Tag N zeigt Fakt N (danach wiederholt sich der Zyklus) */
+const FACTS=[
+{ic:'wave',x:'Jedes Verlangen ist wie eine Welle: Es steigt, erreicht den Höhepunkt und vergeht – meist nach 3 bis 5 Minuten. Du musst nur diese wenigen Minuten überbrücken.',s:'HSE Irland, WebMD'},
+{ic:'calendar',x:'Die ersten Tage sind die härtesten: Die Entzugsbeschwerden sind meist zwischen Tag 2 und 5 am stärksten. Danach geht es spürbar bergauf.',s:'GoodRx Health, WebMD'},
+{ic:'phone',x:'Beratung verdoppelt die Chance auf einen erfolgreichen Rauchstopp. Die Rauchstopplinie (0848 000 181, 8 Rp./Min.) ist nur einen Anruf entfernt.',s:'Helsana, Rauchstopplinie, AT Schweiz'},
+{ic:'co',x:'Das giftige Kohlenmonoxid ist nach spätestens 12 Stunden aus deinem Blut verschwunden – dein Blut kann wieder normal Sauerstoff transportieren.',s:'WHO, CDC'},
+{ic:'shield',x:'Frühere Aufhörversuche sind keine Niederlagen, sondern Lernerfahrungen. Viele brauchen mehrere Anläufe, bis es klappt.',s:'MedlinePlus, Rauchstopplinie'},
+{ic:'coin',x:'Belohne dich mit dem eingesparten Geld – am besten für jede rauchfreie Woche. Das macht das Durchhalten leichter.',s:'Rauchstopplinie'},
+{ic:'hourglass',x:'Rauchen kostet im Schnitt mindestens ein Jahrzehnt Lebenserwartung. Wer mit 25–34 aufhört, gewinnt rund 10 Jahre zurück, mit 35–44 etwa 9, mit 45–54 etwa 6.',s:'Jha et al., New England Journal of Medicine 2013'},
+{ic:'heart',x:'Selbst nach einem Herzinfarkt lohnt sich der Rauchstopp: Das Risiko für einen weiteren Infarkt sinkt um etwa 50 %.',s:'WHO'},
+{ic:'family',x:'Dein Rauchstopp schützt auch andere: Bei Kindern sinkt das Risiko für Atemwegserkrankungen wie Asthma und für Ohrenentzündungen durch Passivrauch.',s:'WHO'},
+{ic:'smile',x:'Verfärbte Zähne können mit der Zeit wieder heller werden, und Haare und Kleider riechen nicht mehr nach Rauch.',s:'MedlinePlus, AT Schweiz'},
+{ic:'pill',x:'Nikotinhaltige Medikamente (z. B. Pflaster oder Kaugummi) können bei starker Abhängigkeit die Erfolgschance verdoppeln. Frag in der Apotheke oder bei deiner Ärztin oder deinem Arzt.',s:'Tabakprävention Schweiz'},
+{ic:'shield',x:'Wer sich fachlich begleiten lässt, hat deutlich bessere Chancen. Intensive Betreuung plus nikotinhaltige Medikamente: rund 28 % sind nach einem Jahr noch rauchfrei.',s:'Bundesamt für Gesundheit (BAG)'},
+{ic:'glass',x:'Typische Auslöser sind Alkohol und die Gesellschaft von Rauchenden. In den ersten Wochen hilft Abstand – und ein Plan, was du stattdessen tust.',s:'WebMD'},
+{ic:'calendar',x:'Die meisten Rückfälle passieren in den ersten zwei Wochen. Wer diese Phase übersteht, hat schon viel gewonnen.',s:'WebMD'},
+{ic:'hourglass',x:'Schon nach etwa 3 rauchfreien Jahren ist rund die Hälfte des Überlebensvorteils erreicht, nach 10 Jahren liegt das Sterberisiko nahe bei dem von Menschen, die nie geraucht haben.',s:'NEJM Evidence / Universität Toronto'},
+{ic:'heart',x:'Ein Rauchstopp lohnt sich jederzeit: Er wirkt sich vom ersten Moment an positiv auf die Gesundheit aus und senkt langfristig das Risiko vieler Krankheiten.',s:'Bundesamt für Gesundheit (BAG)'},
+{ic:'cigOff',x:'Es gibt keine unbedenkliche Menge Zigarettenrauch. Jede Zigarette, die du nicht rauchst, zählt.',s:'Smokefree.gov'},
+{ic:'phone',x:'In der Schweiz sterben jährlich rund 9500 Menschen an den Folgen des Tabakkonsums. Du hast dich gegen dieses Risiko entschieden.',s:'Rauchstopplinie'},
+{ic:'family',x:'Rauchen beeinträchtigt die Fruchtbarkeit – bei Männern und bei Frauen. Ein Rauchstopp verbessert die Ausgangslage.',s:'gesundheit.gv.at'},
+{ic:'calendar',x:'In der dritten Woche kann eine kleine Krise auftreten, die schwerer wirkt als die ersten zwei Wochen. Das ist bekannt und geht vorbei – ruf dir deine Gründe in Erinnerung.',s:'Tabakprävention Schweiz'},
+{ic:'apple',x:'Wenn die Waage schwankt: Spezielle Diäten sind in dieser Phase nicht empfohlen. Kleine, ausgewogene Mahlzeiten mit viel Gemüse und Obst helfen, das Gewicht zu halten.',s:'gesundheit.gv.at'},
+{ic:'wave',x:'Dass deine Motivation von Tag zu Tag schwankt, ist ganz normal. Lass dich davon nicht verunsichern.',s:'Kanton Basel-Stadt'},
+{ic:'house',x:'Entferne Reize aus deiner Umgebung: Aschenbecher und Feuerzeuge haben in Wohnung, Auto und am Arbeitsplatz nichts mehr zu suchen.',s:'Kanton Basel-Stadt'},
+{ic:'pen',x:'Notiere, in welchen Situationen das Verlangen kommt. Mit dem Verlauf-Tab dieser App erkennst du deine Auslöser – und kannst gezielt dagegen planen.',s:'Tabakprävention Schweiz'},
+{ic:'heart',x:'Auch mit 60 lohnt sich das Aufhören: Du gewinnst im Schnitt rund 3 Lebensjahre.',s:'WHO'},
+{ic:'shield',x:'Der Rauchstopp senkt langfristig auch das Risiko für Krebs an Magen, Bauchspeicheldrüse, Leber, Gebärmutterhals, Dick- und Enddarm sowie für akute myeloische Leukämie.',s:'American Cancer Society'},
+{ic:'run',x:'Ab etwa 1 bis 3 Monaten fällt dir Bewegung wahrscheinlich leichter: Der Körper kommt besser mit Belastung zurecht.',s:'Cleveland Clinic'},
+{ic:'calendar',x:'Jede rauchfreie Woche, jeder rauchfreie Monat verbessert deine Gesundheit weiter.',s:'MedlinePlus'},
+{ic:'brain',x:'Nach dem Rauchstopp sinken Angst, Depression und Stress im Vergleich zu Menschen, die weiterrauchen – und Wohlbefinden sowie Lebensqualität steigen.',s:'BMJ 2014 (Meta-Analyse)'},
+{ic:'brain',x:'Eine Cochrane-Übersicht mit 63 Studien fand: Wer mindestens sechs Wochen rauchfrei war, hatte weniger Depression, Angst und Stress.',s:'Cochrane-Review 2021 (BMJ)'},
+{ic:'wave',x:'Atemübung gegen Verlangen: Atme langsam durch die Nase ein und durch den Mund aus. Wiederhole das zehnmal oder bis du dich entspannter fühlst.',s:'Smokefree.gov'},
+{ic:'run',x:'Schon kurze Bewegungsschübe helfen gegen Verlangen: ein Spaziergang oder ein paar Mal die Treppe rauf und runter. Das gibt Energie, bis die Welle vorbei ist.',s:'Smokefree.gov'},
+{ic:'run',x:'Fühlst du dich zappelig und unruhig? Bewegung hilft, die Unruhe abzubauen. Auch weniger Kaffee, Tee und andere koffeinhaltige Getränke können helfen.',s:'CDC'},
+{ic:'moon',x:'Sorge gut für dich: genug Wasser, ausgewogenes Essen und genügend Schlaf geben dir die Energie, mit Stress umzugehen.',s:'American Cancer Society'},
+{ic:'apple',x:'Zuckriges und Scharfes kann bei manchen Verlangen auslösen. Beobachte, welche Speisen und Getränke bei dir dazugehören.',s:'American Cancer Society'},
+{ic:'house',x:'Auch Orte und Gewohnheiten lösen Verlangen aus, etwa die Zigarette nach dem Essen oder beim Telefonieren. Plane für diese Momente eine Alternative.',s:'MedlinePlus'},
+{ic:'wave',x:'Mit Gelüsten kannst du einige Wochen lang rechnen. Die ersten 3 Tage sind meist am schlimmsten, danach werden sie weniger intensiv.',s:'MedlinePlus'},
+{ic:'shield',x:'Auslöser können auch Jahre nach dem Rauchstopp noch wirken, egal wie lange du schon rauchfrei bist. Wer sie kennt, kann sich vorbereiten.',s:'Smokefree.gov'},
+{ic:'wave',x:'Gelegentliche milde Gelüste Monate oder sogar Jahre nach dem Rauchstopp sind normal. Erinnere dich: Sie gehen vorbei.',s:'National Cancer Institute (USA)'},
+{ic:'pen',x:'Führe eine Liste mit Dingen, die du bei Verlangen tun kannst – ein Spaziergang, tiefes Atmen, ein Anruf – und halte sie griffbereit.',s:'Smokefree.gov'},
+{ic:'smile',x:'Dank besserer Durchblutung bekommt deine Haut schon nach wenigen Tagen mehr Sauerstoff und Nährstoffe. Sie wirkt mit der Zeit frischer, und die Zähne verfärben sich nicht mehr durch Teer.',s:'NHS'},
+{ic:'smile',x:'Schon nach rund 6 Wochen können die Vorteile für die psychische Gesundheit spürbar werden.',s:'NHS'},
+{ic:'scale',x:'Gewichtszunahme ist häufig, aber begrenzt: In rund 80 % der Fälle nimmt man zu, am stärksten in den ersten drei Monaten. Nach einem Jahr sind es im Schnitt 4 bis 5 Kilo.',s:'Sucht Schweiz'},
+{ic:'scale',x:'Die meisten Raucherinnen und Raucher überschätzen die Gewichtszunahme. Sie erfolgt in der Regel innerhalb der ersten ein bis zwei Jahre, und die Vorteile des Rauchstopps überwiegen.',s:'Deutsches Krebsforschungszentrum (DKFZ)'},
+{ic:'scale',x:'Ein Grund für die Zunahme: Rauchen steigert den Energieumsatz des Körpers leicht – das fällt nach dem Rauchstopp weg.',s:'gesundheit.gv.at'},
+{ic:'hourglass',x:'Die Chance, von 25 bis 79 Jahren zu überleben, lag bei Nie-Rauchenden bei 70 % (Frauen) bzw. 61 % (Männer), bei Rauchenden bei 38 % bzw. 26 %.',s:'Jha et al., NEJM 2013'},
+{ic:'shield',x:'Wer vor dem 40. Lebensjahr aufhört, senkt das durch Weiterrauchen entstehende Sterberisiko um rund 90 %.',s:'Jha et al., NEJM 2013'},
+{ic:'hourglass',x:'Schon nach weniger als drei rauchfreien Jahren kann man bis zu 6 Lebensjahre gewinnen.',s:'NEJM Evidence / Universität Toronto'},
+{ic:'hourglass',x:'Wer zwischen 40 und 79 raucht, hat ein fast dreifach erhöhtes Sterberisiko und verliert im Schnitt 12 bis 13 Lebensjahre. Aufhören holt viel davon zurück.',s:'NEJM Evidence / Universität Toronto'},
+{ic:'flower',x:'Schon nach Tagen bis Wochen fallen dir Geschmack und Geruch intensiver auf, du atmest leichter und hast mehr Energie.',s:'NHS'},
+{ic:'lungs',x:'Nach etwa 72 Stunden entspannen sich die Bronchien, das Atmen fällt leichter und die Energie steigt.',s:'Patient.info, NHS'},
+{ic:'family',x:'Nicht rauchende Freundinnen und Freunde stützen dich: Verbringe Zeit mit Menschen, die nicht rauchen.',s:'American Cancer Society, CDC'},
+{ic:'heart',x:'Erinnere dich immer wieder an die Vorteile des Nichtrauchens. Ein Rauchstopp lohnt sich auf jeden Fall.',s:'Kanton Basel-Stadt'},
+{ic:'phone',x:'Als erfolgreichste Methode gilt die Kombination aus fachlichem Rat und Nikotinersatzprodukten oder Medikamenten.',s:'Kanton Basel-Stadt'},
+{ic:'moon',x:'Schläfst du mit einem Nikotinpflaster schlecht? Laut CDC kann man das Pflaster eine Stunde vor dem Schlafengehen abnehmen. Sprich das aber mit Apotheke oder Arzt ab.',s:'CDC'},
+{ic:'family',x:'Für viele ist ein starker Grund, für Familie und Freunde da zu sein und sie vor Passivrauch zu schützen.',s:'NHS, Gov.je'},
+{ic:'lungs',x:'Selbst bei bestehender COPD oder Herzkrankheit verbessert ein Rauchstopp die Aussichten deutlich.',s:'Patient.info'},
+{ic:'shield',x:'Meide deine Auslöser zumindest vorübergehend nach dem Rauchstopp. So lassen die Gelüste nach, und du gewinnst Zeit, Selbstvertrauen aufzubauen.',s:'Smokefree.gov'},
+{ic:'smile',x:'Gereizt oder gestresst? Dein Körper gewöhnt sich gerade an ein Leben ohne Nikotin. Atme ein paarmal tief durch und erinnere dich, warum du aufhörst.',s:'CDC'},
+{ic:'wave',x:'Atme tief ein, halte kurz die Luft an und lass sie dann ganz langsam wieder los. Das Verlangen ist nur vorübergehend – es geht vorbei.',s:'American Cancer Society'}
+];
+const TRIGGERS=['Kaffee','Stress','Pause','Alkohol','Gesellschaft','Langeweile','Essen','Ärger','Anderes'];
+const TIPS=['Trinke ein grosses Glas Wasser, langsam und in kleinen Schlucken.','Geh 5 Minuten raus oder nimm die Treppe.','Putz dir die Zähne.','Beschäftige deine Hände (Stift, Knetball, Spiel am Handy).','Schreib jemandem oder ruf jemanden an, der dich unterstützt.','Rauchstopplinie: 0848 000 181 (8 Rp./Min.)'];
+
+/* ---------- Zustand ---------- */
+const KEY='rauchfrei.v1';
+const defaults=()=>({v:1,theme:'night',quit:null,perDay:20,pack:20,price:9.5,reasons:[],goal:{name:'',price:0},cravings:[],slips:[],seen:[]});
+let mem=null;
+function load(){try{const r=localStorage.getItem(KEY);if(r){return Object.assign(defaults(),JSON.parse(r))}}catch(e){}return mem?Object.assign(defaults(),mem):defaults()}
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load(),tab='home',sos=null,edit=false,confirmReset=false,msg='';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(v,d)=>{v=parseFloat(String(v).replace(',','.'));return isFinite(v)&&v>=0?v:d};
+const toLocal=ms=>{const d=new Date(ms);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)};
+const fmtDate=ms=>new Date(ms).toLocaleString('de-CH',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const chf=v=>'CHF '+v.toLocaleString('de-CH',{minimumFractionDigits:2,maximumFractionDigits:2});
+function parts(ms){const s=Math.floor(Math.max(0,ms)/1000);return{d:Math.floor(s/86400),h:Math.floor(s%86400/3600),m:Math.floor(s%3600/60),s:s%60}}
+function durText(ms){const p=parts(ms);if(ms>=YEAR){const y=Math.floor(ms/YEAR),d=Math.floor((ms-y*YEAR)/DAY);return `${y} ${y==1?'Jahr':'Jahre'} ${d} Tg`}if(p.d>=1)return `${p.d} Tg ${p.h} Std`;if(p.h>=1)return `${p.h} Std ${p.m} Min`;return `${p.m} Min ${p.s} Sek`}
+function calc(){const now=Date.now(),q=S.quit?new Date(S.quit).getTime():now,el=now-q,e=Math.max(0,el);const cigs=Math.floor(e/DAY*S.perDay);return{now,q,el,e,started:el>=0,cigs,money:cigs/Math.max(1,S.pack)*S.price,day:el>0?Math.floor(el/DAY)+1:1}}
+const reached=c=>MS.filter(m=>c.e>=m.t);
+
+/* ---------- Rendering ---------- */
+function render(){
+  applyTheme();
+  const app=$('#app');
+  if(!S.quit){app.innerHTML=onboarding();return}
+  const v={home,mil,log,more}[tab]();
+  app.innerHTML=v+nav();
+}
+const THEMES=[['forest','Waldluft','#3f9a72,#1f5c44'],['sunrise','Sonnenaufgang','#f58a3c,#c2410c'],['ocean','Meer','#2b9bd1,#0a4d78'],['berry','Beere','#d0589a,#7e1f55'],['night','Nacht','#3b509e,#1b2757']];
+function applyTheme(){document.documentElement.dataset.theme=S.theme||'night';document.querySelectorAll('[data-act=theme]').forEach(b=>b.classList.toggle('on',b.dataset.v==(S.theme||'night')))}
+function themePicker(){return `<div class="themes">${THEMES.map(t=>`<button data-act="theme" data-v="${t[0]}" class="${(S.theme||'night')==t[0]?'on':''}"><i style="background:linear-gradient(135deg,${t[2]})"></i>${t[1]}</button>`).join('')}</div>`}
+function nav(){
+  const t=[['home','Heute','heart'],['mil','Körper','lungs'],['log','Verlauf','wave'],['more','Mehr','dots']];
+  return `<nav class="nav">${t.map(x=>`<button data-act="tab" data-v="${x[0]}" class="${tab==x[0]?'on':''}">${ico(x[2])}${x[1]}</button>`).join('')}</nav>`;
+}
+function onboarding(){
+  return `<h1>Willkommen – das ist dein Start in ein rauchfreies Leben</h1>
+  <div class="card"><p>Trag ein, wann deine letzte Zigarette war. Ab dann zählt die App mit – alles bleibt auf deinem Gerät, es gibt keinen Server.</p>
+  <label>Zeitpunkt der letzten Zigarette</label><input id="f-quit" type="datetime-local" value="${toLocal(Date.now())}">
+  <div class="row"><div><label>Zigaretten pro Tag (bisher)</label><input id="f-perday" inputmode="decimal" value="20"></div>
+  <div><label>Zigaretten pro Schachtel</label><input id="f-pack" inputmode="numeric" value="20"></div></div>
+  <label>Preis pro Schachtel (CHF, anpassen!)</label><input id="f-price" inputmode="decimal" value="9.50">
+  <label>Mein wichtigster Grund (optional)</label><input id="f-reason" maxlength="120" placeholder="z. B. Ich will beim Treppensteigen nicht mehr keuchen">
+  <label>Farbprofil</label>${themePicker()}
+  <p style="margin-top:14px"><button class="primary" style="width:100%" data-act="start">Los geht's</button></p></div>
+  <p class="muted">Hinweis: Die Gesundheitsangaben sind allgemeine Informationen und ersetzen keine ärztliche Beratung.</p>`;
+}
+function home(){
+  const c=calc(),r=reached(c),next=MS.find(m=>c.e<m.t),prev=r[r.length-1];
+  const p=parts(c.e),f=FACTS[(c.day-1)%FACTS.length];
+  const fresh=r.filter(m=>!S.seen.includes(m.id));
+  let h=`<h1>Rauchfrei</h1>`;
+  if(fresh.length){const m=fresh[fresh.length-1];h+=`<div class="banner"><span class="tag">Neu erreicht</span><div class="fact"><div class="ic">${ico(m.ic)}</div><div><h3>${m.lbl}: ${m.h}</h3><p class="muted" style="margin:0">${m.x}</p></div></div><p style="margin:8px 0 0"><button data-act="seen">Super, gesehen</button></p></div>`}
+  if(!c.started)h+=`<div class="card hero"><div>Dein Rauchstopp beginnt in</div><div class="big"><div class="u"><b id="d">${durText(-c.el)}</b></div></div></div>`;
+  else h+=`<div class="card hero"><div>Rauchfrei seit ${fmtDate(c.q)}</div><div class="big"><div class="u"><b id="pd">${p.d}</b><span>Tage</span></div><div class="u"><b id="ph">${p.h}</b><span>Std</span></div><div class="u"><b id="pm">${p.m}</b><span>Min</span></div><div class="u"><b id="ps">${p.s}</b><span>Sek</span></div></div></div>`;
+  h+=`<button class="sosbtn" data-act="sos">SOS – Ich will jetzt rauchen</button>`;
+  h+=`<div class="stats"><div class="stat"><b id="cigs">${c.cigs}</b><span>nicht geraucht</span></div><div class="stat"><b id="money">${chf(c.money)}</b><span>gespart</span></div><div class="stat"><b>${S.cravings.length}</b><span>Wellen besiegt</span></div></div>`;
+  h+=`<div class="card"><div class="illus">${ico(f.ic)}</div><span class="tag">Tag ${c.day} – Fakt des Tages</span><p style="font-size:17.5px;line-height:1.5;margin:0">${f.x}</p><div class="src">Quelle: ${f.s}</div></div>`;
+  if(next){const from=prev?prev.t:0,pct=Math.max(2,Math.min(100,(c.e-from)/(next.t-from)*100));
+    h+=`<div class="card"><div class="illus">${ico(next.ic)}</div><span class="tag">Als Nächstes in deinem Körper</span><h3 style="font-size:17px">${next.lbl}: ${next.h}</h3><p class="muted" style="margin:0">${next.x}</p><div class="bar"><i id="nbar" style="width:${pct}%"></i></div><div class="muted">noch <b id="ncount">${durText(next.t-c.e)}</b></div><div class="src">Quelle: ${next.s}</div></div>`}
+  if(prev)h+=`<div class="card"><span class="tag">Zuletzt erreicht</span><div class="fact"><div class="ic">${ico(prev.ic)}</div><div><h3>${prev.lbl}: ${prev.h}</h3><p class="muted" style="margin:0">${prev.x}</p></div></div></div>`;
+  return h;
+}
+function mil(){
+  const c=calc();
+  let h=`<h1>Dein Körper erholt sich</h1><p class="muted">Zeitangaben nach der letzten Zigarette, aus anerkannten Gesundheitsquellen (WHO, CDC, American Cancer Society, BAG u. a.). Wie schnell es bei dir geht, ist individuell.</p>`;
+  for(const m of MS){const ok=c.e>=m.t;
+    h+=`<div class="card ms ${ok?'':'lock'}"><div class="ic">${ico(m.ic)}</div><div><div class="t">${ok?'Erreicht – '+fmtDate(c.q+m.t):'In '+durText(m.t-c.e)} · nach ${m.lbl}</div><h3>${m.h}</h3><p class="muted" style="margin:0">${m.x}</p><div class="src">Quelle: ${m.s}</div></div></div>`}
+  return h;
+}
+function log(){
+  const c=calc(),cnt={};S.cravings.forEach(x=>cnt[x.trigger]=(cnt[x.trigger]||0)+1);
+  const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),max=rows.length?rows[0][1]:1;
+  let h=`<h1>Dein Verlauf</h1>`;
+  h+=`<div class="stats"><div class="stat"><b>${c.day}</b><span>Tag</span></div><div class="stat"><b>${S.cravings.length}</b><span>Wellen besiegt</span></div><div class="stat"><b>${S.slips.length}</b><span>Ausrutscher</span></div></div>`;
+  if(S.goal.name&&S.goal.price>0){const pct=Math.min(100,c.money/S.goal.price*100);
+    h+=`<div class="card"><h3>Sparziel: ${esc(S.goal.name)}</h3><div class="bar"><i style="width:${pct}%"></i></div><div class="muted">${chf(c.money)} von ${chf(S.goal.price)} (${Math.floor(pct)} %)</div></div>`}
+  h+=`<div class="card"><h3>Deine Auslöser</h3>`;
+  h+=rows.length?rows.map(([k,v])=>`<div class="hb"><div class="n">${esc(k)}</div><div class="b"><i style="width:${v/max*100}%"></i></div><div class="c">${v}</div></div>`).join(''):`<p class="muted">Noch keine Einträge. Wenn du beim SOS-Knopf „Ich habe es geschafft“ wählst, merkt sich die App den Auslöser und zeigt dir hier, was dich am häufigsten in Versuchung bringt.</p>`;
+  h+=`</div>`;
+  const last=S.cravings.slice(-8).reverse();
+  if(last.length)h+=`<div class="card"><h3>Letzte besiegte Wellen</h3>${last.map(x=>`<div class="reason"><span>${esc(x.trigger)}</span><span class="muted">${fmtDate(x.t)}</span></div>`).join('')}</div>`;
+  return h;
+}
+function more(){
+  const c=calc();
+  let h=`<h1>Mehr</h1>`;
+  if(msg){h+=`<div class="banner">${esc(msg)}</div>`;msg=''}
+  h+=`<div class="card"><h3>Farbprofil</h3>${themePicker()}</div>`;
+  h+=`<div class="card"><h3>Meine Gründe</h3><p class="muted">Sie erscheinen im SOS-Moment.</p>${S.reasons.map((r,i)=>`<div class="reason"><span>${esc(r)}</span><button class="x" data-act="delr" data-i="${i}" aria-label="Entfernen">✕</button></div>`).join('')||'<p class="muted">Noch keine Gründe.</p>'}<div class="row" style="margin-top:8px"><input id="f-newr" maxlength="120" placeholder="Neuer Grund"><button data-act="addr" style="flex:none">Hinzufügen</button></div></div>`;
+  h+=`<div class="card"><h3>Sparziel</h3><div class="row"><div><label>Wofür sparst du?</label><input id="f-gname" maxlength="60" value="${esc(S.goal.name)}" placeholder="z. B. Wochenende Wien"></div><div><label>Preis (CHF)</label><input id="f-gprice" inputmode="decimal" value="${S.goal.price||''}"></div></div><p style="margin:10px 0 0"><button data-act="savegoal">Speichern</button></p></div>`;
+  h+=`<div class="card"><h3>Angaben</h3><label>Zeitpunkt der letzten Zigarette</label><input id="f-quit" type="datetime-local" value="${toLocal(c.q)}"><div class="row"><div><label>Zigaretten/Tag</label><input id="f-perday" inputmode="decimal" value="${S.perDay}"></div><div><label>pro Schachtel</label><input id="f-pack" inputmode="numeric" value="${S.pack}"></div></div><label>Preis pro Schachtel (CHF)</label><input id="f-price" inputmode="decimal" value="${S.price}"><p style="margin:10px 0 0"><button data-act="saveset">Speichern</button></p></div>`;
+  h+=`<div class="card"><h3>Hilfe</h3><p><b>Rauchstopplinie</b> (kostenlos beraten lassen): <a href="tel:0848000181">0848 000 181</a> (8 Rp./Min.) · rauchstopplinie.ch</p><p class="muted">Fragen zu Nikotinersatz (Pflaster, Kaugummi, Lutschtabletten) beantworten Apotheke und Ärzteschaft. Bei starken Beschwerden: Arzt oder Ärztin kontaktieren. Diese App ersetzt keine ärztliche Beratung.</p></div>`;
+  h+=`<div class="card"><h3>Sicherung deiner Daten</h3><p class="muted">Alles liegt nur in diesem Browser auf deinem Gerät. Mit dem Code kannst du deine Daten sichern oder auf ein anderes Gerät übertragen.</p><textarea id="f-code" rows="3" placeholder="Code zum Wiederherstellen hier einfügen"></textarea><div class="row" style="margin-top:8px"><button data-act="export">Code anzeigen</button><button data-act="import">Wiederherstellen</button></div></div>`;
+  h+=`<div class="card"><h3>Neu beginnen</h3>${confirmReset?`<p class="muted">Alle Daten werden gelöscht. Sicher?</p><div class="row"><button data-act="cancel">Abbrechen</button><button class="primary" data-act="reset">Ja, alles löschen</button></div>`:`<button data-act="askreset">Alle Daten löschen</button>`}</div>`;
+  return h;
+}
+
+/* ---------- SOS ---------- */
+function buildMsgs(){
+  const c=calc(),m=['Diese Welle geht vorbei – meist in 3 bis 5 Minuten. Du musst nur durchatmen.'];
+  S.reasons.forEach(r=>m.push('Dein Grund: '+r));
+  if(c.started){m.push('Du bist seit '+durText(c.e)+' rauchfrei.');if(c.cigs>0)m.push(c.cigs+' Zigaretten hast du schon nicht geraucht.');if(c.money>=1)m.push('Du hast bereits '+chf(c.money)+' gespart.')}
+  const r=reached(c),l=r[r.length-1];if(l)m.push('Dein Körper: '+l.h+'. '+l.x);
+  if(S.cravings.length)m.push('Du hast schon '+S.cravings.length+(S.cravings.length==1?' Welle':' Wellen')+' besiegt. Diese wird die nächste sein.');
+  if(S.goal.name)m.push('Jede Zigarette weniger bringt dich näher zu: '+S.goal.name);
+  m.push('Ein Rückschritt wäre jetzt nicht nötig – in ein paar Minuten bist du stolz auf dich.');
+  return m;
+}
+function openSOS(){sos={start:Date.now(),mode:'main',msgs:buildMsgs(),mi:-1,ph:-1};const o=$('#sos');o.hidden=false;document.body.style.overflow='hidden';renderSOS();sosTick()}
+function closeSOS(){sos=null;$('#sos').hidden=true;document.body.style.overflow='';render()}
+function renderSOS(){
+  const o=$('#sos');o.scrollTop=0;
+  if(sos.mode=='main'){
+    o.innerHTML=`<div style="text-align:left"><button class="ghost" data-act="sosclose">‹ Zurück</button></div>
+    <h2>Atme durch. Das geht vorbei.</h2>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="rfg" cx="60" cy="60" r="54" stroke-dasharray="339.3" stroke-dashoffset="0"/></svg><div class="tm" id="stime">5:00</div></div>
+    <div class="breath"><div class="bw"><div id="ball"></div></div><div id="btxt" class="muted">Einatmen</div></div>
+    <div class="card sosmsg" id="smsg"></div>
+    <div class="card" style="text-align:left"><h3>Das hilft sofort</h3><ul class="tips">${TIPS.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+    <button class="primary" style="width:100%;padding:16px" data-act="soswin">Ich habe es geschafft</button>
+    <button class="link" data-act="sosslip">Ich habe geraucht</button>`;
+  }else if(sos.mode=='win'){
+    o.innerHTML=`<h2 style="margin-top:20px">Stark! Was hat das Verlangen ausgelöst?</h2><p class="muted">Tippe an – so lernst du deine Auslöser kennen.</p><div class="chips" style="justify-content:center">${TRIGGERS.map(t=>`<button data-act="trig" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  }else if(sos.mode=='praise'){
+    const n=S.cravings.length;
+    o.innerHTML=`<div class="ic" style="margin:30px auto 10px;width:84px;height:84px">${ico('shield')}</div><h2>Welle Nr. ${n} besiegt!</h2><p>Du hast dem Verlangen widerstanden. Jede besiegte Welle macht die nächste leichter.</p><p><button class="primary" style="width:100%" data-act="sosclose">Weiter so</button></p>`;
+  }else{
+    o.innerHTML=`<h2 style="margin-top:20px">Das ist kein Scheitern.</h2><p>Frühere Versuche sind Lernerfahrungen – viele brauchen mehrere Anläufe. Wichtig ist, dass du jetzt weitermachst.</p><p class="muted">Du kannst die Zeit ab jetzt neu zählen lassen oder deinen bisherigen Stand behalten und den Ausrutscher nur notieren.</p>
+    <p><button class="primary" style="width:100%" data-act="slipnew">Neu starten – ab jetzt</button></p><p><button style="width:100%" data-act="slipkeep">Weitermachen, Stand behalten</button></p>
+    <p class="muted">Beratung: <a href="tel:0848000181">0848 000 181</a> (Rauchstopplinie)</p><button class="link" data-act="sosback">Zurück</button>`;
+  }
+}
+function sosTick(){
+  if(!sos||sos.mode!='main')return;
+  const t=(Date.now()-sos.start)/1000,rem=Math.max(0,300-t);
+  const st=$('#stime');if(!st)return;
+  st.textContent=Math.floor(rem/60)+':'+String(Math.floor(rem%60)).padStart(2,'0');
+  $('#rfg').style.strokeDashoffset=String(339.3*(1-rem/300));
+  const mi=Math.floor(t/8)%sos.msgs.length;
+  if(mi!=sos.mi){sos.mi=mi;$('#smsg').textContent=rem==0&&t>300?'Geschafft – die Welle ist durch.':sos.msgs[mi]}
+  const cyc=t%10,ph=cyc<4?0:1;
+  if(ph!=sos.ph){sos.ph=ph;const b=$('#ball');b.style.transitionDuration=ph?'6s':'4s';b.style.transform=ph?'scale(1)':'scale(1.6)';$('#btxt').textContent=ph?'Langsam ausatmen':'Tief einatmen'}
+}
+
+/* ---------- Live-Updates ---------- */
+let tickN=0;
+function tick(){
+  tickN++;sosTick();
+  if(sos||!S.quit)return;
+  const c=calc();
+  if(tab=='home'){
+    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
+    if(c.started){const p=parts(c.e);set('pd',p.d);set('ph',p.h);set('pm',p.m);set('ps',p.s)}else set('d',durText(-c.el));
+    set('cigs',c.cigs);set('money',chf(c.money));
+    const next=MS.find(m=>c.e<m.t);
+    if(next){set('ncount',durText(next.t-c.e));const r=reached(c),pv=r[r.length-1],from=pv?pv.t:0,b=$('#nbar');if(b)b.style.width=Math.max(2,Math.min(100,(c.e-from)/(next.t-from)*100))+'%'}
+    if(reached(c).some(m=>!S.seen.includes(m.id))&&!document.querySelector('.banner'))render();
+  }else if(tab=='mil'&&tickN%20==0)render();
+}
+setInterval(tick,1000);
+
+/* ---------- Aktionen ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,v=b.dataset.v,val=id=>{const el=document.getElementById(id);return el?el.value.trim():''};
+  switch(a){
+    case 'tab':tab=v;confirmReset=false;render();window.scrollTo(0,0);break;
+    case 'start':{const q=new Date(val('f-quit')).getTime();S.quit=isFinite(q)?new Date(q).toISOString():new Date().toISOString();S.perDay=num(val('f-perday'),20);S.pack=Math.max(1,num(val('f-pack'),20));S.price=num(val('f-price'),9.5);const r=val('f-reason');if(r)S.reasons.push(r);save();render();break}
+    case 'seen':MS.filter(m=>calc().e>=m.t).forEach(m=>{if(!S.seen.includes(m.id))S.seen.push(m.id)});save();render();break;
+    case 'theme':S.theme=v;save();applyTheme();break;
+    case 'sos':openSOS();break;
+    case 'sosclose':closeSOS();break;
+    case 'soswin':sos.mode='win';renderSOS();break;
+    case 'sosslip':sos.mode='slip';renderSOS();break;
+    case 'sosback':sos.mode='main';sos.mi=-1;sos.ph=-1;renderSOS();sosTick();break;
+    case 'trig':S.cravings.push({t:Date.now(),trigger:v});save();sos.mode='praise';renderSOS();break;
+    case 'slipnew':S.slips.push({t:Date.now()});S.quit=new Date().toISOString();S.seen=[];save();closeSOS();break;
+    case 'slipkeep':S.slips.push({t:Date.now()});save();closeSOS();break;
+    case 'addr':{const r=val('f-newr');if(r){S.reasons.push(r);save();render()}break}
+    case 'delr':S.reasons.splice(+b.dataset.i,1);save();render();break;
+    case 'savegoal':S.goal={name:val('f-gname'),price:num(val('f-gprice'),0)};save();msg='Sparziel gespeichert.';render();break;
+    case 'saveset':{const q=new Date(val('f-quit')).getTime();if(isFinite(q))S.quit=new Date(q).toISOString();S.perDay=num(val('f-perday'),S.perDay);S.pack=Math.max(1,num(val('f-pack'),S.pack));S.price=num(val('f-price'),S.price);save();msg='Angaben gespeichert.';render();break}
+    case 'export':{const code=btoa(unescape(encodeURIComponent(JSON.stringify(S))));const t=document.getElementById('f-code');t.value=code;t.select();try{navigator.clipboard.writeText(code).then(()=>{},()=>{})}catch(x){}break}
+    case 'import':{try{const o=JSON.parse(decodeURIComponent(escape(atob(val('f-code')))));if(!o||typeof o!='object'||!o.quit||isNaN(new Date(o.quit)))throw 0;const d=Object.assign(defaults(),o);['reasons','cravings','slips','seen'].forEach(k=>{if(!Array.isArray(d[k]))d[k]=[]});d.perDay=num(d.perDay,20);d.pack=Math.max(1,num(d.pack,20));d.price=num(d.price,9.5);if(!d.goal||typeof d.goal!='object')d.goal={name:'',price:0};S=d;save();msg='Daten wiederhergestellt.'}catch(x){msg='Der Code ist ungültig.'}render();break}
+    case 'askreset':confirmReset=true;render();break;
+    case 'cancel':confirmReset=false;render();break;
+    case 'reset':S=defaults();save();confirmReset=false;tab='home';render();break;
+  }
+});
+render();
+try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')==0)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
